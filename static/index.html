@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141b18">
+  <meta name="description" content="Ta collection personnelle de vocabulaire chinois et tes exercices de mémorisation.">
+  <title>Wordlearn · Vocabulaire chinois</title>
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/fonts/index.css">
+  <link rel="stylesheet" href="/assets/style.css?v=2">
+  <script type="module" src="/assets/app.js?v=2"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="brand" href="#collection" aria-label="Wordlearn, ma collection">
+        <span class="brand-mark" lang="zh-Hans">字</span>
+        <span><strong>wordlearn</strong><small>Mandarin · Français</small></span>
+      </a>
+      <nav class="navigation" aria-label="Navigation principale">
+        <a href="#collection" data-section="collection">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="15" width="7" height="5" rx="1.5"/><rect x="14" y="15" width="7" height="5" rx="1.5"/></svg>
+          <span>Collection</span>
+        </a>
+        <a href="#reviser" data-section="reviser">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.5 9A7.5 7.5 0 1 0 19 16"/><path d="M19.5 4v5h-5"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Réviser</span>
+        </a>
+        <a href="#ajouter" data-section="ajouter">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>Ajouter</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <a class="sources-link" href="#sources" aria-label="Sources linguistiques">Sources<span class="sources-detail"> linguistiques</span></a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Mode sombre" aria-pressed="true" title="Passer au thème clair">
+          <svg class="theme-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.2A8.8 8.8 0 0 1 9.8 3.5a8.8 8.8 0 1 0 10.7 10.7Z"/></svg>
+          <svg class="theme-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+          <span class="theme-label">Mode sombre</span>
+          <span class="theme-switch" aria-hidden="true"></span>
+        </button>
+      </div>
+    </aside>
+    <main id="main" class="main" tabindex="-1">
+      <p class="loading">Chargement de ta collection…</p>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="noscript">Active JavaScript pour utiliser les fiches et les exercices de Wordlearn.</p></noscript>
+</body>
+</html>

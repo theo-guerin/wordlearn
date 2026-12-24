@@ -1,0 +1,25 @@
+services:
+  wordlearn:
+    build:
+      context: .
+      args:
+        CARGO_BUILD_JOBS: "${WORDLEARN_BUILD_JOBS:-2}"
+    image: wordlearn:local
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${WORDLEARN_BIND_ADDRESS:-0.0.0.0}:${WORDLEARN_PORT:-8090}:8080"
+    volumes:
+      - wordlearn_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    stop_grace_period: 15s
+
+volumes:
+  wordlearn_data:
