@@ -64,7 +64,7 @@ async function renderRoute() {
 }
 
 function missingDetails(card) {
-  return card.examples.length === 0 || card.breakdown.some(character => !character.pinyin || !character.meaning);
+  return card.breakdown.some(character => !character.pinyin || !character.meaning);
 }
 
 function metric(value, label, detail = "", onClick = null) {
@@ -179,17 +179,14 @@ function renderCardDetail(card) {
         el("p", { class: "character-meaning" }, character.meaning || "Sens à compléter")))),
   );
 
-  const examples = el("section", { class: "section" }, sectionHeading("Exemples", `${card.examples.length} ${card.examples.length === 1 ? "phrase" : "phrases"}`));
+  main.replaceChildren(backLink("#collection"), header, hero, decomposition);
   if (card.examples.length) {
-    examples.append(el("div", { class: "panel examples-display" }, card.examples.map(example =>
-      el("article", { class: "example-display" }, hanzi(example.hanzi),
-        example.pinyin && el("p", { class: "pinyin" }, example.pinyin), el("p", {}, example.french), sourceText(example)))));
-  } else {
-    examples.append(el("div", { class: "panel empty-notice" }, el("p", {}, "Ajoute des exemples pour retrouver ce mot en contexte."),
-      linkButton("Compléter la fiche", `#modifier/${card.id}`, "secondary")));
+    const count = `${card.examples.length} ${card.examples.length === 1 ? "phrase" : "phrases"}`;
+    const rows = card.examples.map(example => el("article", { class: "example-display" }, hanzi(example.hanzi),
+      example.pinyin && el("p", { class: "pinyin" }, example.pinyin), el("p", {}, example.french), sourceText(example)));
+    main.append(el("section", { class: "section" }, sectionHeading("Exemples", count),
+      el("div", { class: "panel examples-display" }, rows)));
   }
-
-  main.replaceChildren(backLink("#collection"), header, hero, decomposition, examples);
   if (card.notes) main.append(el("section", { class: "section" }, sectionHeading("Mes notes"), el("div", { class: "panel note-text" }, card.notes)));
 
   async function deleteCard() {
@@ -271,6 +268,7 @@ function openEditor({ card = null, candidate = null, initialWord = "" }) {
       alignBreakdown(editor);
       editor.readings = [];
       editor.exampleSuggestions = [];
+      editor.suggestionsOpen = false;
       editor.suggestionStatus.textContent = "Actualise les suggestions après avoir modifié le mot.";
       renderBreakdown(editor);
       renderExampleEditor(editor);
@@ -292,7 +290,7 @@ function openEditor({ card = null, candidate = null, initialWord = "" }) {
     el("div", { class: "span-all" }, meaning.element), dictionaryChoices);
 
   editor.suggestionStatus = el("p", { class: "small muted", role: "status" }, "Les suggestions utilisent les sens du dictionnaire français.");
-  editor.refreshButton = button("Actualiser les suggestions", () => refreshSuggestions(editor, false), "secondary");
+  editor.refreshButton = button("Actualiser les suggestions", () => refreshSuggestions(editor), "secondary");
   editor.breakdownArea = el("div", { class: "breakdown-edit" });
   editor.examplesArea = el("div", { class: "stack" });
   editor.addExample = button("+ Ajouter une phrase", () => {
@@ -312,7 +310,7 @@ function openEditor({ card = null, candidate = null, initialWord = "" }) {
     el("section", { class: "panel" }, sectionHeading("Décomposition", "Sens des caractères individuels.", [editor.refreshButton]),
       editor.suggestionStatus, editor.breakdownArea,
       el("p", { class: "small muted" }, "Les champs déjà renseignés sont conservés. Tu peux choisir un autre sens ou les corriger.")),
-    el("section", { class: "panel" }, sectionHeading("Exemples", "Des phrases courtes pour retenir le mot en contexte."), editor.examplesArea, editor.addExample),
+    el("section", { class: "panel" }, sectionHeading("Exemples (facultatifs)"), editor.examplesArea, editor.addExample),
     el("section", { class: "panel" }, sectionHeading("Mes notes"), notes.element),
     editor.message,
     el("div", { class: "editor-actions" }, button("Annuler", card ? () => navigate(`mot/${card.id}`) : renderAdd, "secondary"), editor.saveButton),
@@ -323,7 +321,7 @@ function openEditor({ card = null, candidate = null, initialWord = "" }) {
   window.scrollTo(0, 0);
   renderBreakdown(editor);
   renderExampleEditor(editor);
-  if (draft.hanzi.trim() && (candidate || card || initialWord)) refreshSuggestions(editor, Boolean(candidate));
+  if (draft.hanzi.trim() && (candidate || card || initialWord)) refreshSuggestions(editor);
 
   async function save(event) {
     event.preventDefault();
@@ -365,7 +363,7 @@ function alignBreakdown(editor) {
     previous[index]?.hanzi === character ? previous[index] : { hanzi: character, pinyin: "", meaning: "" });
 }
 
-async function refreshSuggestions(editor, fillExamples) {
+async function refreshSuggestions(editor) {
   if (editor.loading) return;
   const word = editor.draft.hanzi.trim();
   const pinyin = editor.draft.pinyin.trim();
@@ -376,7 +374,7 @@ async function refreshSuggestions(editor, fillExamples) {
   editor.loading = true;
   editor.refreshButton.disabled = true;
   editor.saveButton.disabled = true;
-  editor.suggestionStatus.textContent = "Recherche des caractères et des exemples…";
+  editor.suggestionStatus.textContent = "Recherche de la décomposition…";
   try {
     const suggestions = await api(`/api/suggestions?${new URLSearchParams({ hanzi: word, pinyin })}`);
     if (!editor.form.isConnected) return;
@@ -390,7 +388,6 @@ async function refreshSuggestions(editor, fillExamples) {
       return { hanzi: suggested.hanzi, pinyin: previous?.pinyin || suggested.pinyin, meaning: previous?.meaning || suggested.meaning };
     });
     editor.exampleSuggestions = suggestions.examples;
-    if (fillExamples && !editor.draft.examples.length) editor.draft.examples = structuredClone(suggestions.examples.slice(0, 3));
     editor.suggestionStatus.textContent = "Décomposition mise à jour. Sélectionne les lectures et les sens qui te conviennent.";
     renderBreakdown(editor);
     renderExampleEditor(editor);
@@ -472,23 +469,21 @@ function renderExampleEditor(editor) {
 
   editor.examplesArea.replaceChildren(...rows);
   editor.addExample.disabled = examples.length >= 12;
-  if (!rows.length) editor.examplesArea.append(el("p", { class: "small muted" }, "Ajoute une phrase ou choisis un exemple proposé."));
   const available = editor.exampleSuggestions.filter(example => !examples.some(existing => sameExample(existing, example)));
   if (available.length) {
     const list = el("div", { class: "stack suggestion-list" },
-      el("div", {}, el("h3", {}, "Phrases proposées"), el("p", { class: "small muted" }, "Corpus Tatoeba · Vérifie que le mot a ici le sens que tu apprends.")),
+      el("p", { class: "small muted" }, "Vérifie que la phrase illustre le sens que tu apprends."),
       ...available.map(example => el("div", { class: "suggested-example" },
           el("div", {}, hanzi(example.hanzi), el("p", {}, example.french), sourceText(example)),
           button("Ajouter", () => { examples.push(structuredClone(example)); renderExampleEditor(editor); }, "secondary small-button", { disabled: examples.length >= 12 }),
         )),
     );
-    const details = el("details", { class: "example-suggestions", open: editor.suggestionsOpen || !examples.length },
-      el("summary", {}, `Autres phrases proposées (${available.length})`), list);
+    const details = el("details", { class: "example-suggestions", open: editor.suggestionsOpen },
+      el("summary", {}, `Suggestions Tatoeba (${available.length})`), list);
     details.addEventListener("toggle", () => { if (details.isConnected) editor.suggestionsOpen = details.open; });
     editor.examplesArea.append(details);
-  } else if (editor.readings.length && !rows.length) {
-    editor.examplesArea.append(el("p", { class: "notice" }, "Aucun exemple correspondant dans le corpus local. Tu peux compléter cette partie manuellement."));
   }
+  editor.examplesArea.hidden = editor.examplesArea.childElementCount === 0;
 }
 
 function renderSources() {

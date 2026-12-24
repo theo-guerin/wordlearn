@@ -61,12 +61,11 @@ export function renderHelloChinese(main, settings, cards) {
   const summary = el("span", { class: "small muted", "aria-live": "polite" });
   const selectAll = button("Tout cocher", () => changeSelection(true), "ghost small-button");
   const clearAll = button("Tout décocher", () => changeSelection(false), "ghost small-button");
-  const includeExamples = el("input", { type: "checkbox", checked: true });
+  const includeExamples = el("input", { type: "checkbox" });
   const examplesOption = el("label", { class: "import-check" }, includeExamples, "Ajouter jusqu’à 3 exemples Tatoeba par fiche de vocabulaire, à vérifier selon le sens");
-  const grammarExampleHint = el("p", { class: "field-hint", hidden: true }, "Pour les points de grammaire, choisis les exemples qui illustrent précisément la construction dans l’éditeur de fiche.");
   const enrichment = el("div", { class: "panel import-options", hidden: true },
     el("p", { class: "small muted" }, "La décomposition provient de CFDICT. Les champs extraits manquants, incertains ou dont la lecture diffère du dictionnaire sont signalés pour vérification."),
-    examplesOption, grammarExampleHint);
+    examplesOption);
   const review = el("section", { class: "import-review", hidden: true },
     sectionHeading("Vérifier les fiches", "Corrige les champs extraits si nécessaire, puis coche les fiches à ajouter.", [selectAll, clearAll]), enrichment, groups);
 
@@ -167,7 +166,6 @@ export function renderHelloChinese(main, settings, cards) {
     importButton.textContent = selectedCount ? `Importer (${selectedCount})` : "Importer les fiches";
     includeExamples.disabled = busy;
     examplesOption.hidden = !rows.some(row => row.draft.kind === "vocabulary");
-    grammarExampleHint.hidden = !rows.some(row => row.draft.kind === "grammar");
     actions.hidden = rows.length === 0;
     enrichment.hidden = rows.length === 0;
   }

@@ -4,7 +4,7 @@ Ces ressources sont fournies localement avec l'application. Les textes saisis pa
 
 ## Captures HelloChinese
 
-Les fiches provenant de HelloChinese sont transcrites à partir des captures fournies par l'apprenant et contrôlées dans l'interface d'import. OpenAI assure la reconnaissance du texte visible. Wordlearn conserve le chinois, le pinyin et le sens confirmés par l'apprenant, avec la provenance HelloChinese dans les notes. Pour un point de grammaire, le sens décrit la fonction indiquée dans l'intitulé original, lui aussi conservé dans les notes. Les suggestions de décomposition et les phrases d'exemple sont issues de CFDICT et de Tatoeba. Les exemples des points de grammaire sont sélectionnés par l'apprenant en fonction de la construction.
+Les fiches provenant de HelloChinese sont transcrites à partir des captures fournies par l'apprenant et contrôlées dans l'interface d'import. OpenAI assure la reconnaissance du texte visible. Wordlearn conserve le chinois, le pinyin et le sens confirmés par l'apprenant, avec la provenance HelloChinese dans les notes. Pour un point de grammaire, le sens décrit la fonction indiquée dans l'intitulé original, lui aussi conservé dans les notes. La décomposition provient de CFDICT. Les suggestions Tatoeba sont disponibles dans l'éditeur de fiche et leur ajout lors de l'import du vocabulaire est facultatif.
 
 ## CFDICT
 

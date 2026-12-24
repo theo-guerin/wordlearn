@@ -21,13 +21,13 @@ L'application est prévue pour un réseau local de confiance. Elle est accessibl
 ## Utilisation
 
 1. Dans **Ajouter**, cherche un mot en caractères chinois, en pinyin ou en français. Choisis l'entrée qui correspond au mot que tu apprends.
-2. Vérifie et ajuste la prononciation, le sens, la décomposition du mot en caractères individuels et les phrases d'exemple. Tu peux choisir des sens parmi les options du dictionnaire, ajouter tes propres exemples et écrire des notes personnelles. La saisie manuelle est disponible pour les entrées absentes du dictionnaire.
+2. Vérifie la prononciation, le sens et la décomposition du mot en caractères individuels. Tu peux choisir des sens dans le dictionnaire, ajouter tes propres exemples ou en sélectionner dans les suggestions Tatoeba. La saisie manuelle est disponible pour les entrées absentes du dictionnaire.
 3. Enregistre la fiche. Dans **Collection**, recherche, modifie et révise tes mots.
 4. Dans **Réviser**, choisis l'exercice et commence une session.
 
 Le thème sombre est activé par défaut. Le bouton **Mode sombre** permet de passer au thème clair, et chaque navigateur mémorise son choix.
 
-Les exemples sont des suggestions que tu peux confirmer lors de l'édition. Les sens isolés des caractères peuvent différer selon leur emploi. Certaines entrées requièrent un complément manuel, notamment lorsqu'une phrase d'exemple ou un sens isolé est absent des données.
+Les exemples et les notes sont facultatifs. Les sens isolés des caractères peuvent différer selon leur emploi. Tu peux compléter les sens absents du dictionnaire.
 
 ### Importer depuis HelloChinese
 
@@ -43,7 +43,7 @@ Relance le conteneur après avoir configuré ces variables. En développement lo
 1. Dans HelloChinese, ouvre la liste des mots appris ou des points de grammaire. Affiche le chinois, le pinyin et le sens français des mots, ou les intitulés des points de grammaire.
 2. Dans Wordlearn, ouvre **Ajouter → Importer depuis HelloChinese**, sélectionne **Mots** ou **Grammaire**, choisis une ou plusieurs captures PNG, JPEG ou WebP, puis lance l'analyse. La capture est transmise à OpenAI pour la transcription en détail original.
 3. Vérifie le chinois, le pinyin avec les tons et le sens ou rôle grammatical. Les champs manquants, incertains ou dont la lecture diffère de CFDICT sont signalés et peuvent être corrigés. Coche les fiches à importer.
-4. Wordlearn complète la décomposition avec CFDICT et, pour les fiches de vocabulaire, peut ajouter jusqu'à trois exemples Tatoeba à vérifier selon le sens. Pour la grammaire, choisis les exemples dans l'éditeur de fiche en fonction de la construction. Les fiches identiques déjà présentes sont ignorées et la source HelloChinese est indiquée dans les notes.
+4. Wordlearn complète la décomposition avec CFDICT. Les fiches sont importées sans exemples par défaut. Pour le vocabulaire, tu peux cocher l'option d'ajout de phrases Tatoeba et vérifier ensuite leur sens en contexte. Les fiches identiques déjà présentes sont ignorées et la source HelloChinese est indiquée dans les notes.
 
 Un point de grammaire devient une fiche dont le chinois est la construction ou la particule étudiée et dont le sens décrit sa fonction en français. L'intitulé complet affiché dans HelloChinese est conservé dans les notes. Plusieurs emplois d'un même caractère peuvent être révisés séparément.
 
