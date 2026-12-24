@@ -120,6 +120,92 @@ impl Store {
         Ok(Card::try_from(row)?)
     }
 
+    pub async fn import_cards(&self, cards: &[CardContent]) -> Result<usize, StoreError> {
+        let mut transaction = self.pool.begin().await?;
+        let mut added = 0;
+        for content in cards {
+            let result = sqlx::query(
+                "INSERT INTO cards (hanzi, pinyin, meaning, category, breakdown, examples, notes)
+                 VALUES (?, ?, ?, '', ?, ?, ?)
+                 ON CONFLICT(hanzi, pinyin, meaning) DO NOTHING",
+            )
+            .bind(&content.hanzi)
+            .bind(&content.pinyin)
+            .bind(&content.meaning)
+            .bind(serde_json::to_string(&content.breakdown)?)
+            .bind(serde_json::to_string(&content.examples)?)
+            .bind(&content.notes)
+            .execute(&mut *transaction)
+            .await?;
+            added += usize::from(result.rows_affected() != 0);
+        }
+        transaction.commit().await?;
+        Ok(added)
+    }
+
+    pub async fn cached_screenshot(&self, hash: &str) -> Result<Option<String>, StoreError> {
+        Ok(sqlx::query_scalar(
+            "SELECT extraction FROM hellochinese_imports
+             WHERE screenshot_sha256 = ? AND extraction IS NOT NULL
+             ORDER BY id DESC LIMIT 1",
+        )
+        .bind(hash)
+        .fetch_optional(&self.pool)
+        .await?)
+    }
+
+    pub async fn screenshot_spend(&self) -> Result<i64, StoreError> {
+        Ok(
+            sqlx::query_scalar("SELECT coalesce(sum(cost_microusd), 0) FROM hellochinese_imports")
+                .fetch_one(&self.pool)
+                .await?,
+        )
+    }
+
+    pub async fn reserve_screenshot(
+        &self,
+        hash: &str,
+        cost: i64,
+        budget: i64,
+    ) -> Result<Option<i64>, StoreError> {
+        // Check and reserve the budget atomically before an OpenAI generation.
+        // An interrupted request retains its reservation until the cost is known.
+        Ok(sqlx::query_scalar(
+            "INSERT INTO hellochinese_imports (screenshot_sha256, cost_microusd)
+             SELECT ?, ? WHERE ? <= ? - (
+                 SELECT coalesce(sum(cost_microusd), 0) FROM hellochinese_imports
+             ) RETURNING id",
+        )
+        .bind(hash)
+        .bind(cost)
+        .bind(cost)
+        .bind(budget)
+        .fetch_optional(&self.pool)
+        .await?)
+    }
+
+    pub async fn finish_screenshot(
+        &self,
+        id: i64,
+        cost: i64,
+        input_tokens: Option<u32>,
+        output_tokens: Option<u32>,
+        extraction: Option<&str>,
+    ) -> Result<(), StoreError> {
+        sqlx::query(
+            "UPDATE hellochinese_imports SET cost_microusd = ?, input_tokens = ?,
+             output_tokens = ?, extraction = ? WHERE id = ?",
+        )
+        .bind(cost)
+        .bind(input_tokens.map(i64::from))
+        .bind(output_tokens.map(i64::from))
+        .bind(extraction)
+        .bind(id)
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
     pub async fn edit(&self, id: i64, edit: &EditCard) -> Result<Option<Card>, StoreError> {
         let content = &edit.content;
         let row = sqlx::query_as::<_, StoredCard>(

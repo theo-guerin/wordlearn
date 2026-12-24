@@ -10,7 +10,10 @@ COPY static/index.html ./static/index.html
 RUN cargo build --release --locked --jobs "$CARGO_BUILD_JOBS"
 
 FROM debian:trixie-slim
-RUN groupadd --gid 1000 wordlearn \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 1000 wordlearn \
     && useradd --uid 1000 --gid 1000 --no-create-home --shell /usr/sbin/nologin wordlearn \
     && install -d -o wordlearn -g wordlearn -m 0750 /data
 WORKDIR /app

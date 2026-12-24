@@ -79,7 +79,7 @@ fn validate_text(value: &mut String, maximum: usize, required: bool) -> bool {
 }
 
 impl CardContent {
-    pub fn validate(&mut self) -> Result<(), &'static str> {
+    pub fn validate_word(&mut self) -> Result<(), &'static str> {
         if !validate_text(&mut self.hanzi, 48, true) || characters(&self.hanzi).next().is_none() {
             return Err(
                 "Saisis un mot ou une expression en caractères chinois (48 caractères maximum).",
@@ -91,6 +91,11 @@ impl CardContent {
         if !validate_text(&mut self.meaning, 2000, true) {
             return Err("Renseigne son sens en français (2 000 caractères maximum).");
         }
+        Ok(())
+    }
+
+    pub fn validate(&mut self) -> Result<(), &'static str> {
+        self.validate_word()?;
         if !validate_text(&mut self.notes, 4000, false) {
             return Err("Les notes sont limitées à 4 000 caractères.");
         }

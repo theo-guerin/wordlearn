@@ -1,9 +1,11 @@
 import { api, button, dueLabel, el, errorNotice, fold, hanCharacters, hanzi, inputField, isDue, linkButton, pageHeader, sectionHeading, toast } from "./ui.js";
 import { renderGames } from "./games.js";
+import { renderHelloChinese } from "./hellochinese.js";
 
 const main = document.getElementById("main");
 const state = { cards: [] };
 let routeNumber = 0;
+let disposePage = null;
 
 function navigate(path) {
   if (location.hash === `#${path}`) renderRoute();
@@ -24,6 +26,8 @@ async function loadCollection() {
 
 async function renderRoute() {
   const current = ++routeNumber;
+  disposePage?.();
+  disposePage = null;
   const [route, id] = (location.hash.slice(1) || "collection").split("/");
   const section = route === "mot" || route === "modifier" ? "collection" : route;
   setNavigation(section);
@@ -32,6 +36,12 @@ async function renderRoute() {
   try {
     if (route === "sources") {
       renderSources();
+    } else if (route === "ajouter" && id === "hellochinese") {
+      const [settings, collection] = await Promise.all([
+        api("/api/hellochinese/status"), api("/api/cards"),
+      ]);
+      if (current !== routeNumber) return;
+      disposePage = renderHelloChinese(main, settings, collection.cards);
     } else if (route === "ajouter") {
       renderAdd();
     } else if (route === "mot" || route === "modifier") {
@@ -204,7 +214,8 @@ function renderAdd() {
   const panel = el("section", { class: "panel lookup-panel" }, form,
     el("div", { class: "between" }, el("p", { class: "small muted" }, "Dictionnaire local CFDICT"),
       button("Saisir manuellement", () => openEditor({ initialWord: hanCharacters(query).length ? query.trim() : "" }), "ghost small-button")));
-  main.replaceChildren(pageHeader("Ajouter un mot", "Choisis une entrée du dictionnaire pour préparer ta fiche."), panel, results);
+  main.replaceChildren(pageHeader("Ajouter un mot", "Choisis une entrée du dictionnaire pour préparer ta fiche.",
+    [linkButton("Importer depuis HelloChinese", "#ajouter/hellochinese")]), panel, results);
 
   let searchNumber = 0;
   async function findWords(event) {
@@ -485,13 +496,15 @@ function renderSources() {
   main.replaceChildren(pageHeader("Sources linguistiques", "Les ressources sont stockées sur ton serveur, disponibles même sans Internet."),
     el("div", { class: "sources" },
       el("section", { class: "panel" }, el("h2", {}, "Dictionnaire chinois – français"),
-        el("p", {}, "CFDICT, par Chine Informations et ses contributeurs. Version du 14 décembre 2024. Les définitions et le pinyin du mot et de ses caractères proviennent de ce dictionnaire."),
+        el("p", {}, "CFDICT, par Chine Informations et ses contributeurs. Version du 14 décembre 2024. Les suggestions de définition et de pinyin proviennent de ce dictionnaire."),
         el("p", { class: "small muted" }, external("CFDICT", "https://chine.in/mandarin/dictionnaire/CFDICT/"), " · ", external("CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/")),
         el("p", {}, "Les sens d’un caractère sont ceux relevés dans le dictionnaire. Leur interprétation dépend du mot et du contexte.")),
       el("section", { class: "panel" }, el("h2", {}, "Exemples de phrases"),
         el("p", {}, "Corpus Tatoeba diffusé par OPUS, version v2026-07-08. Les phrases courtes en mandarin et leurs traductions françaises sont proposées lorsque le texte contient le mot recherché. Les auteurs et les liens vers les phrases figurent sur chaque exemple."),
         el("p", {}, "La sélection écarte les caractères relevés comme exclusivement traditionnels dans CFDICT et certaines phrases signalées pour correction. Les exemples restent à vérifier selon le sens choisi."),
         el("p", { class: "small muted" }, external("Tatoeba", "https://tatoeba.org/fr/"), " · ", external("OPUS / Tatoeba", "https://opus.nlpl.eu/datasets/Tatoeba"), " · ", external("CC BY 2.0 FR", "https://creativecommons.org/licenses/by/2.0/fr/"))),
+      el("section", { class: "panel" }, el("h2", {}, "Captures HelloChinese"),
+        el("p", {}, "Les mots et points de grammaire importés sont transcrits par OpenAI à partir de tes captures, puis vérifiés par toi. La provenance et l’intitulé original des points grammaticaux figurent dans les notes. CFDICT et Tatoeba fournissent les suggestions complémentaires.")),
       el("section", { class: "panel" }, el("h2", {}, "Caractères à l’écran"),
         el("p", {}, "La police Noto Sans SC est fournie localement pour afficher les sinogrammes et le pinyin sur tous tes appareils."),
         el("p", { class: "small muted" }, external("Noto Sans SC", "https://fontsource.org/fonts/noto-sans-sc"), " · ", el("a", { href: "/assets/fonts/LICENSE", target: "_blank", rel: "noreferrer" }, "SIL Open Font License 1.1"))),

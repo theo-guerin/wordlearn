@@ -11,6 +11,9 @@ services:
       - "${WORDLEARN_BIND_ADDRESS:-0.0.0.0}:${WORDLEARN_PORT:-8090}:8080"
     volumes:
       - wordlearn_data:/data
+    environment:
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      WORDLEARN_OPENAI_BUDGET_CENTS: "${WORDLEARN_OPENAI_BUDGET_CENTS:-100}"
     read_only: true
     tmpfs:
       - /tmp:mode=1777,size=16m

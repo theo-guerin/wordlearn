@@ -115,11 +115,17 @@ impl Dictionary {
 
     pub fn suggestions(&self, word: &str, pinyin: &str) -> Suggestions {
         let word_characters: Vec<_> = characters(word).collect();
-        let syllables: Vec<_> = pinyin.split_whitespace().collect();
+        let mut syllables: Vec<_> = pinyin.split_whitespace().collect();
+        let only_han = word.chars().count() == word_characters.len();
+        if only_han
+            && syllables.len() != word_characters.len()
+            && let Some(reading) = self.spaced_reading(word, pinyin, word_characters.len())
+        {
+            syllables = reading.split_whitespace().collect();
+        }
         // Word-level pinyin is contextual. Only associate syllables with characters
         // when there is exactly one syllable per character.
-        let aligned = word_characters.len() == syllables.len()
-            && word.chars().count() == word_characters.len();
+        let aligned = word_characters.len() == syllables.len() && only_han;
         let breakdown = word_characters
             .iter()
             .enumerate()
@@ -141,6 +147,37 @@ impl Dictionary {
             breakdown,
             examples,
         }
+    }
+
+    fn spaced_reading(&self, word: &str, pinyin: &str, length: usize) -> Option<&str> {
+        // Imported pinyin may join syllables. Recover the spacing only when a
+        // word-level dictionary reading matches its spelling and tones exactly.
+        let joined = unspaced_pinyin(pinyin);
+        if joined.is_empty() {
+            return None;
+        }
+        let mut matches = self
+            .by_word
+            .get(word)?
+            .iter()
+            .filter_map(|index| self.entries.get(*index))
+            .map(|entry| entry.reading.pinyin.as_str())
+            .filter(|reading| {
+                reading.split_whitespace().count() == length && unspaced_pinyin(reading) == joined
+            });
+        let first = matches.next()?;
+        matches.all(|reading| reading == first).then_some(first)
+    }
+
+    pub fn matches_reading(&self, word: &str, pinyin: &str) -> bool {
+        let joined = unspaced_pinyin(pinyin);
+        !joined.is_empty()
+            && self.by_word.get(word).is_some_and(|indices| {
+                indices
+                    .iter()
+                    .filter_map(|index| self.entries.get(*index))
+                    .any(|entry| unspaced_pinyin(&entry.reading.pinyin) == joined)
+            })
     }
 
     fn character_suggestion(
@@ -194,6 +231,14 @@ impl Dictionary {
             readings,
         }
     }
+}
+
+fn unspaced_pinyin(value: &str) -> String {
+    value
+        .nfc()
+        .filter(|character| !character.is_whitespace() && !matches!(character, '\'' | '’'))
+        .flat_map(char::to_lowercase)
+        .collect()
 }
 
 fn practical_gloss(meanings: &[String]) -> String {

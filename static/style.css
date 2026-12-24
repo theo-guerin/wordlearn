@@ -259,6 +259,21 @@ label.field { display: grid; gap: 7px; align-content: start; min-width: 0; }
 .lookup-result .candidate-meaning { overflow-wrap: anywhere; line-height: 1.4; }
 .lookup-result .choose { font-size: .86rem; font-weight: 660; color: var(--green); }
 .lookup-result .pinyin { font-size: .92rem; }
+.import-page, .import-groups, .import-review { display: grid; gap: 16px; }
+.import-upload, .import-capture, .import-options, .import-actions { display: grid; gap: 14px; }
+.import-capture h3 { font-size: 1rem; overflow-wrap: anywhere; min-width: 0; }
+.capture-preview { background: var(--surface-alt); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
+.capture-preview summary { color: var(--green); cursor: pointer; font-size: .92rem; font-weight: 600; }
+.capture-preview img { display: block; max-width: min(100%, 450px); height: auto; margin: 12px auto 0; border-radius: 7px; }
+.import-word-list { display: grid; gap: 10px; }
+.import-word { display: grid; gap: 10px; background: var(--surface-alt); padding: 14px; border: 1px solid var(--line); border-radius: 11px; }
+.import-word-fields { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; align-items: start; }
+.import-word-fields textarea { min-height: 65px; }
+.import-check { display: flex; align-items: center; gap: 9px; font-size: .92rem; cursor: pointer; }
+.import-check input { flex: 0 0 20px; width: 20px; height: 20px; min-height: 20px; padding: 0; accent-color: var(--green); }
+.import-actions { position: sticky; bottom: 12px; z-index: 3; }
+.import-actions > [aria-live]:empty { display: none; }
+.import-actions .inline { justify-content: flex-end; }
 .editor { display: grid; gap: 20px; }
 .editor h2 { margin-bottom: 5px; }
 .editor > .panel { display: grid; gap: 16px; }
@@ -387,6 +402,11 @@ button.character-slot { background: var(--green-soft); border: 1px solid var(--g
   .examples-display { padding: 0 16px; }
   .toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); right: 14px; max-width: calc(100vw - 28px); }
   .editor { padding-bottom: 70px; }
+  .import-word-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .import-word-fields .import-meaning { grid-column: 1 / -1; }
+  .import-actions { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); padding: 13px 15px; gap: 9px; }
+  .import-actions .inline { flex: 1; }
+  .import-actions .inline .button { flex: 1; }
   .editor-actions { position: fixed; z-index: 9; inset: auto 0 calc(71px + env(safe-area-inset-bottom, 0px)) 0; background: var(--chrome); padding: 9px 17px; border-top: 1px solid var(--line); flex-wrap: nowrap; gap: 8px; }
   .editor-actions .button { flex: 1; min-height: 46px; }
   .editor-actions .primary { flex: 2; }

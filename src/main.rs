@@ -1,4 +1,5 @@
 mod dictionary;
+mod hellochinese;
 mod model;
 mod store;
 
@@ -21,6 +22,7 @@ use tower_http::services::ServeDir;
 struct AppState {
     store: Store,
     dictionary: Arc<Dictionary>,
+    hellochinese: Arc<hellochinese::HelloChineseImport>,
 }
 
 #[derive(Debug)]
@@ -109,8 +111,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let state = AppState {
         store: Store::open(&data).await?,
         dictionary: Arc::new(Dictionary::load(&language_data)?),
+        hellochinese: Arc::new(hellochinese::HelloChineseImport::from_env()?),
     };
-    let router = Router::new()
+    let router = app_router(state, static_dir);
+
+    let listener = tokio::net::TcpListener::bind(&address).await?;
+    tracing::info!(address = %listener.local_addr()?, "Wordlearn est prêt");
+    axum::serve(listener, router)
+        .with_graceful_shutdown(shutdown_signal())
+        .await?;
+    Ok(())
+}
+
+fn app_router(state: AppState, static_dir: PathBuf) -> Router {
+    Router::new()
         .route("/", get(index))
         .route("/healthz", get(|| async { "ok" }))
         .route("/api/cards", get(list_cards).post(create_card))
@@ -121,19 +135,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         .route("/api/cards/{id}/review", axum::routing::post(review_card))
         .route("/api/dictionary", get(search_dictionary))
         .route("/api/suggestions", get(dictionary_suggestions))
+        .merge(hellochinese::routes())
         .nest_service(
             "/assets",
             ServeDir::new(static_dir).append_index_html_on_directories(false),
         )
         .layer(DefaultBodyLimit::max(256 * 1024))
-        .with_state(state);
-
-    let listener = tokio::net::TcpListener::bind(&address).await?;
-    tracing::info!(address = %listener.local_addr()?, "Wordlearn est prêt");
-    axum::serve(listener, router)
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
-    Ok(())
+        .with_state(state)
 }
 
 fn path_from_env(key: &str, default: &str) -> PathBuf {

@@ -82,12 +82,15 @@ export class RequestError extends Error {
 
 export async function api(path, options = {}) {
   let response;
+  const headers = new Headers(options.headers);
+  const rawBody = options.body instanceof Blob;
+  if (options.body !== undefined && !rawBody) headers.set("Content-Type", "application/json");
   try {
     response = await fetch(path, {
       ...options,
       cache: "no-store",
-      headers: options.body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      headers,
+      body: rawBody ? options.body : JSON.stringify(options.body),
     });
   } catch {
     throw new RequestError("Le serveur est inaccessible. Vérifie ta connexion au réseau local.", 0);
